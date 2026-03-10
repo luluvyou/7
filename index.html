@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buat Kamu 🐱💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pink:#ff6b9d;--soft:#ffe4f0;--deep:#c2185b;
+  --cream:#fff8f5;--gold:#ffb347;--mint:#b2f0e8;
+  --dark:#1a0a12;--text:#5c2d44;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--cream);
+  font-family:'Quicksand',sans-serif;
+  color:var(--text);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ===== CURSOR ===== */
+#cur{position:fixed;width:24px;height:24px;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);font-size:18px;transition:transform .15s}
+#cur2{position:fixed;width:10px;height:10px;background:var(--pink);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:all .25s ease;opacity:.7}
+
+/* ===== LOADING SCREEN ===== */
+#loader{
+  position:fixed;inset:0;background:var(--dark);z-index:100000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;
+  transition:opacity .6s,visibility .6s;
+}
+#loader.hide{opacity:0;visibility:hidden}
+.load-cat{font-size:5rem;animation:bounce 0.6s infinite alternate}
+.load-text{color:white;font-size:1rem;letter-spacing:.3em;text-transform:uppercase;opacity:.7}
+.load-bar{width:200px;height:3px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden}
+.load-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));width:0%;transition:width .05s}
+@keyframes bounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-20px) scale(1.1)}}
+
+/* ===== JUMPSCARE OVERLAY ===== */
+#jumpscare{
+  position:fixed;inset:0;z-index:99990;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.85);
+  opacity:0;pointer-events:none;
+  transition:opacity .08s;
+}
+#jumpscare.active{opacity:1;pointer-events:auto}
+#jumpscare img{
+  max-width:min(90vw,600px);border-radius:20px;
+  animation:jumpIn .15s ease-out;
+  border:6px solid white;box-shadow:0 0 60px rgba(255,107,157,.8);
+}
+#jumpscare .js-text{
+  position:absolute;top:10%;left:50%;transform:translateX(-50%);
+  font-size:clamp(2rem,8vw,4rem);font-family:'Playfair Display',serif;
+  font-style:italic;color:white;text-align:center;width:90%;
+  text-shadow:0 0 30px var(--pink),0 0 60px var(--pink);
+  animation:textPop .2s ease-out;
+}
+@keyframes jumpIn{from{transform:scale(0.3) rotate(-10deg)}to{transform:scale(1) rotate(0deg)}}
+@keyframes textPop{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
+
+/* ===== FLOATING ELEMENTS ===== */
+#floats{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.fl{position:absolute;font-size:1.4rem;opacity:0;animation:floatAnim linear infinite}
+@keyframes floatAnim{
+  0%{bottom:-60px;opacity:0;transform:translateX(0) rotate(0deg)}
+  5%{opacity:.5}
+  95%{opacity:.2}
+  100%{bottom:110vh;opacity:0;transform:translateX(40px) rotate(25deg)}
+}
+
+/* ===== HERO ===== */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  padding:2rem;position:relative;z-index:2;
+  background:linear-gradient(160deg,#fff8f5 0%,#ffe4f0 50%,#fff0f8 100%);
+  overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 60% 40%,rgba(255,107,157,.12) 0%,transparent 65%),
+             radial-gradient(ellipse at 20% 80%,rgba(255,179,71,.1) 0%,transparent 50%);
+}
+.hero-badge{
+  background:white;border:2px solid var(--pink);border-radius:50px;
+  padding:.4rem 1.2rem;font-size:.8rem;letter-spacing:.2em;color:var(--pink);
+  text-transform:uppercase;margin-bottom:1.5rem;
+  box-shadow:0 4px 20px rgba(255,107,157,.2);
+  animation:fadeUp 1s .2s both;
+}
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(3rem,11vw,7.5rem);
+  line-height:1.0;color:var(--deep);
+  animation:fadeUp 1s .5s both;
+}
+.hero h1 span{color:var(--pink);font-style:italic}
+.hero-sub{
+  margin-top:1.2rem;font-size:clamp(1rem,2.5vw,1.2rem);
+  color:#a0607a;font-weight:300;max-width:480px;line-height:1.8;
+  animation:fadeUp 1s .8s both;
+}
+.hero-cats{
+  display:flex;gap:1rem;margin-top:2.5rem;flex-wrap:wrap;justify-content:center;
+  animation:fadeUp 1s 1.1s both;
+}
+.cat-pill{
+  background:white;border-radius:20px;overflow:hidden;
+  box-shadow:0 8px 30px rgba(255,107,157,.15);
+  width:120px;transition:transform .3s,box-shadow .3s;
+  border:2px solid rgba(255,107,157,.2);
+}
+.cat-pill:hover{transform:translateY(-8px) rotate(2deg);box-shadow:0 20px 50px rgba(255,107,157,.3)}
+.cat-pill img{width:100%;height:100px;object-fit:cover;display:block}
+.cat-pill p{font-size:.7rem;color:var(--deep);padding:.4rem;text-align:center;font-weight:600}
+
+.scroll-hint{
+  position:absolute;bottom:2rem;
+  display:flex;flex-direction:column;align-items:center;gap:.4rem;
+  font-size:.7rem;letter-spacing:.2em;color:var(--pink);text-transform:uppercase;
+  animation:fadeUp 1s 1.6s both;
+}
+.scroll-hint .line{width:1px;height:40px;background:linear-gradient(to bottom,var(--pink),transparent);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== SECTIONS SHARED ===== */
+section{position:relative;z-index:2}
+.sec-label{
+  font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--gold);font-weight:600;margin-bottom:.8rem;
+}
+.sec-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;color:var(--deep);
+  margin-bottom:2.5rem;
+}
+
+/* ===== CAT GALLERY ===== */
+.gallery{
+  padding:5rem 2rem;
+  background:white;
+}
+.gallery-inner{max-width:960px;margin:0 auto;text-align:center}
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:1rem;margin-top:2rem;
+}
+.gcard{
+  border-radius:20px;overflow:hidden;position:relative;cursor:none;
+  box-shadow:0 8px 24px rgba(255,107,157,.12);
+  transition:transform .4s,box-shadow .4s;
+  aspect-ratio:1;background:#ffe4f0;
+}
+.gcard:hover{transform:scale(1.05) rotate(-1deg);box-shadow:0 20px 50px rgba(255,107,157,.25)}
+.gcard img{width:100%;height:100%;object-fit:cover;display:block}
+.gcard .caption{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(transparent,rgba(194,24,91,.75));
+  color:white;padding:.8rem .6rem .5rem;font-size:.8rem;font-weight:600;
+  transform:translateY(100%);transition:transform .3s;
+}
+.gcard:hover .caption{transform:translateY(0)}
+
+/* ===== LOVE LETTER ===== */
+.letter{
+  padding:6rem 2rem;
+  background:linear-gradient(135deg,var(--deep) 0%,#8b1a4a 100%);
+  text-align:center;position:relative;overflow:hidden;
+}
+.letter::before{
+  content:'♡';font-size:25rem;color:rgba(255,255,255,.03);
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  line-height:1;pointer-events:none;
+}
+.letter-wrap{max-width:620px;margin:0 auto;position:relative;z-index:2}
+.letter .sec-label{color:rgba(255,179,71,.8)}
+.letter .sec-title{color:white}
+.letter-body{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(1.05rem,2.5vw,1.4rem);color:rgba(255,255,255,.88);
+  line-height:2;margin-bottom:2rem;
+}
+.letter-sig{font-family:'Playfair Display',serif;font-style:italic;color:var(--gold);font-size:1rem}
+
+/* ===== JUMPSCARE TRIGGER ZONE ===== */
+.trap{
+  padding:4rem 2rem;text-align:center;background:var(--soft);
+  position:relative;overflow:hidden;
+}
+.trap-inner{max-width:600px;margin:0 auto}
+.trap .sec-title{color:var(--deep)}
+.trap p{color:#a0607a;font-weight:300;font-size:1rem;margin-bottom:2rem;line-height:1.8}
+.btn{
+  display:inline-flex;align-items:center;gap:.6rem;
+  background:var(--deep);color:white;padding:1rem 2.5rem;
+  border-radius:50px;font-size:.9rem;letter-spacing:.1em;
+  border:none;cursor:none;font-family:'Quicksand',sans-serif;font-weight:700;
+  transition:all .3s;box-shadow:0 8px 30px rgba(194,24,91,.3);
+}
+.btn:hover{background:var(--pink);transform:translateY(-3px);box-shadow:0 16px 40px rgba(255,107,157,.5)}
+.btn.green{background:#25D366;box-shadow:0 8px 30px rgba(37,211,102,.3)}
+.btn.green:hover{background:#1da851;box-shadow:0 16px 40px rgba(37,211,102,.4)}
+
+/* ===== CTA ===== */
+.cta{
+  padding:6rem 2rem;text-align:center;
+  background:linear-gradient(160deg,#fff8f5,#ffe4f0);
+}
+.cta-inner{max-width:700px;margin:0 auto}
+.cta h2{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.5rem,7vw,5rem);color:var(--deep);line-height:1.1;margin-bottom:1rem;
+}
+.cta h2 em{font-style:italic;color:var(--pink)}
+.cta p{color:#a0607a;font-weight:300;margin-bottom:2.5rem;font-size:1rem}
+
+/* ===== WA MODAL ===== */
+#waModal{
+  position:fixed;inset:0;background:rgba(90,10,40,.6);backdrop-filter:blur(10px);
+  z-index:100000;display:flex;align-items:center;justify-content:center;padding:1.5rem;
+  opacity:0;pointer-events:none;transition:opacity .4s;
+}
+#waModal.show{opacity:1;pointer-events:auto}
+#waBox{
+  background:white;border-radius:28px;padding:2.5rem 2rem;max-width:400px;width:100%;
+  box-shadow:0 24px 80px rgba(194,24,91,.25);
+  transform:scale(.85) translateY(20px);transition:transform .4s;
+  border:2px solid rgba(255,107,157,.3);
+}
+#waModal.show #waBox{transform:scale(1) translateY(0)}
+#waBox h3{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--deep);text-align:center;margin-bottom:.4rem}
+#waBox p{font-size:.85rem;color:#a0607a;text-align:center;margin-bottom:1.5rem;line-height:1.6}
+.wa-input label{font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:.35rem}
+.wa-input input{
+  width:100%;padding:.8rem 1rem;border-radius:12px;border:1.5px solid #ffc0d0;
+  font-family:'Quicksand',sans-serif;font-size:.95rem;color:var(--deep);
+  background:#fff8f5;outline:none;transition:border .2s;margin-bottom:1rem;
+}
+.wa-input input:focus{border-color:var(--pink)}
+#saveBtn{
+  width:100%;padding:.9rem;background:var(--deep);color:white;border:none;
+  border-radius:50px;font-family:'Quicksand',sans-serif;font-size:.95rem;font-weight:700;
+  cursor:none;transition:all .3s;box-shadow:0 6px 20px rgba(194,24,91,.3);
+}
+#saveBtn:hover{background:var(--pink);transform:translateY(-2px)}
+
+/* ===== HEART BURST ===== */
+.hburst{position:fixed;pointer-events:none;z-index:99997;font-size:1.4rem;transition:all 1.2s ease;opacity:1}
+
+/* ===== AOS ===== */
+.aos{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s}
+.aos.in{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}.d5{transition-delay:.5s}
+
+/* ===== FOOTER ===== */
+footer{text-align:center;padding:2rem;font-size:.8rem;color:var(--pink);z-index:2;position:relative}
+
+/* ===== LOVE BTN FIXED ===== */
+#loveFab{
+  position:fixed;bottom:2rem;right:2rem;width:56px;height:56px;
+  background:var(--deep);border-radius:50%;border:none;cursor:none;
+  font-size:1.4rem;z-index:9990;box-shadow:0 8px 24px rgba(194,24,91,.4);
+  transition:transform .3s;display:flex;align-items:center;justify-content:center;
+}
+#loveFab:hover{transform:scale(1.15) rotate(-15deg)}
+#fabPopup{
+  position:fixed;bottom:6.5rem;right:2rem;background:white;border-radius:16px;
+  padding:.9rem 1.2rem;box-shadow:0 12px 40px rgba(194,24,91,.2);
+  font-style:italic;font-family:'Playfair Display',serif;font-size:.88rem;
+  color:var(--deep);max-width:190px;text-align:center;z-index:9989;
+  opacity:0;transform:scale(.8) translateY(8px);transition:all .3s;pointer-events:none;
+  border:1px solid rgba(255,107,157,.25);
+}
+#fabPopup.show{opacity:1;transform:scale(1) translateY(0)}
+
+@media(max-width:500px){
+  .hero-cats{gap:.6rem}
+  .cat-pill{width:90px}
+  .cat-pill img{height:75px}
+}
+</style>
+</head>
+<body>
+
+<div id="cur">🐾</div>
+<div id="cur2"></div>
+<div id="floats"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="load-cat">🐱</div>
+  <p class="load-text">Menyiapkan kejutan...</p>
+  <div class="load-bar"><div class="load-fill" id="fill"></div></div>
+</div>
+
+<!-- JUMPSCARE -->
+<div id="jumpscare">
+  <div class="js-text" id="jsText"></div>
+  <img id="jsImg" src="" alt="BOO!">
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-badge">✨ Khusus buat kamu</div>
+  <h1>Hai, <span>Kamu</span><br>yang Imut itu 🐱</h1>
+  <p class="hero-sub">Web ini dibuat dengan degdegan dan secangkir rindu. Scroll pelan-pelan ya, ada kejutan di bawah 👀</p>
+  <div class="hero-cats">
+    <div class="cat-pill">
+      <img src="https://cataas.com/cat?width=120&height=100&tag=cute" alt="kucing imut" onerror="this.src='https://placekitten.com/120/100'">
+      <p>Gemoy 🥺</p>
+    </div>
+    <div class="cat-pill">
+      <img src="https://cataas.com/cat?width=120&height=100&tag=funny" alt="kucing lucu" onerror="this.src='https://placekitten.com/121/100'">
+      <p>Ini kamu 😆</p>
+    </div>
+    <div class="cat-pill">
+      <img src="https://cataas.com/cat?width=120&height=100&tag=sleep" alt="kucing tidur" onerror="this.src='https://placekitten.com/122/100'">
+      <p>Pas ngantuk 😴</p>
+    </div>
+    <div class="cat-pill">
+      <img src="https://cataas.com/cat?width=120&height=100" alt="kucing" onerror="this.src='https://placekitten.com/123/100'">
+      <p>Tapi tetep cute ✨</p>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="line"></div>
+  </div>
+</section>
+
+<!-- ===== CAT GALLERY ===== -->
+<section class="gallery">
+  <div class="gallery-inner">
+    <p class="sec-label aos">galeri baper</p>
+    <h2 class="sec-title aos">Kucing-kucing ini<br>Ngirim Salam 🐾</h2>
+    <div class="gallery-grid">
+      <div class="gcard aos d1">
+        <img src="https://cataas.com/cat?width=300&height=300&tag=cute" onerror="this.src='https://placekitten.com/300/300'" alt="cat1">
+        <div class="caption">Kayak kamu, menggemaskan 🥺</div>
+      </div>
+      <div class="gcard aos d2">
+        <img src="https://cataas.com/cat?width=301&height=301" onerror="this.src='https://placekitten.com/301/301'" alt="cat2">
+        <div class="caption">Matanya kayak bintang ✨</div>
+      </div>
+      <div class="gcard aos d3">
+        <img src="https://cataas.com/cat?width=302&height=302&tag=kitten" onerror="this.src='https://placekitten.com/302/302'" alt="cat3">
+        <div class="caption">Minta dipeluk terus 🤗</div>
+      </div>
+      <div class="gcard aos d4">
+        <img src="https://cataas.com/cat?width=303&height=303&tag=funny" onerror="this.src='https://placekitten.com/303/303'" alt="cat4">
+        <div class="caption">Dramatis, tapi dimaafin 😂</div>
+      </div>
+      <div class="gcard aos d5">
+        <img src="https://cataas.com/cat?width=304&height=304" onerror="this.src='https://placekitten.com/304/304'" alt="cat5">
+        <div class="caption">Lembut kayak perasaan ini 💕</div>
+      </div>
+      <div class="gcard aos d1">
+        <img src="https://cataas.com/cat?width=305&height=305&tag=cute" onerror="this.src='https://placekitten.com/305/305'" alt="cat6">
+        <div class="caption">Gak bisa berhenti mandangin 👀</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== LOVE LETTER ===== -->
+<section class="letter">
+  <div class="letter-wrap">
+    <p class="sec-label aos">dari hati</p>
+    <h2 class="sec-title aos">Surat yang Gak<br>Pernah Terkirim</h2>
+    <p class="letter-body aos">
+      "Jujur, aku udah latihan ngomong ini berkali-kali.<br>
+      Tapi tiap ketemu kamu, semuanya lupa.<br><br>
+      Kamu tuh aneh — dalam artian yang paling indah.<br>
+      Ada sesuatu dari kamu yang bikin aku susah<br>
+      buat berhenti mikirin. Dan aku udah nyerah<br>
+      buat coba berhenti."
+    </p>
+    <p class="letter-sig aos">— ditulis jam 2 pagi, sambil senyum sendiri 🌙</p>
+  </div>
+</section>
+
+<!-- ===== JUMPSCARE TRAP ===== -->
+<section class="trap">
+  <div class="trap-inner">
+    <p class="sec-label aos">⚠️ hati-hati</p>
+    <h2 class="sec-title aos">Jangan Klik<br>Tombol ini... 🙈</h2>
+    <p class="aos">Serius. Jangan. Aku kasih tau terakhir kali.<br>Kamu bakal nyesel. Atau mungkin ngga. Entah.</p>
+    <button class="btn aos" id="scareBtn" style="background:var(--pink)">🙈 Jangan diklik!</button>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta">
+  <div class="cta-inner">
+    <h2 class="aos">Boleh aku<br><em>kenal lebih</em><br>jauh? 🐱</h2>
+    <p class="aos">Gak usah buru-buru. Pelan-pelan aja,<br>asal bareng kamu.</p>
+    <button class="btn aos" id="heartBtn">💌 &nbsp;Aku mau dong~</button>
+  </div>
+</section>
+
+<footer>dibuat dengan ♡ dan banyak banget overthinking 🐾</footer>
+
+<!-- FAB -->
+<button id="loveFab">🐱</button>
+<div id="fabPopup">Psst... kamu imut banget tau gak 🥺</div>
+
+<!-- WA MODAL -->
+<div id="waModal">
+  <div id="waBox">
+    <div style="text-align:center;font-size:2.5rem;margin-bottom:.5rem">💌</div>
+    <h3>Setup dulu yuk~</h3>
+    <p>Masukin nama & nomor WA kamu, biar pas dia klik langsung nyambung ke chat kamu!</p>
+    <div class="wa-input">
+      <label>Nama kamu</label>
+      <input id="inName" type="text" placeholder="misal: Rizky">
+      <label>Nomor WA kamu</label>
+      <input id="inNum" type="tel" placeholder="628xxxxxxxxx">
+      <p style="font-size:.73rem;color:#c090a0;margin-top:-0.7rem;margin-bottom:1rem">Format: 628xxxxxxxxx — tanpa + ya</p>
+    </div>
+    <button id="saveBtn">Simpan & buka WA ✨</button>
+  </div>
+</div>
+
+<script>
+// ===== CURSOR =====
+const cur = document.getElementById('cur');
+const cur2 = document.getElementById('cur2');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+});
+setInterval(()=>{
+  tx+=(mx-tx)*.15;ty+=(my-ty)*.15;
+  cur2.style.left=tx+'px';cur2.style.top=ty+'px';
+},16);
+
+// ===== LOADER =====
+const fill = document.getElementById('fill');
+let prog=0;
+const iv = setInterval(()=>{
+  prog+=Math.random()*8+4;
+  fill.style.width=Math.min(prog,100)+'%';
+  if(prog>=100){
+    clearInterval(iv);
+    setTimeout(()=>{
+      document.getElementById('loader').classList.add('hide');
+    },400);
+  }
+},80);
+
+// ===== FLOATING STUFF =====
+const floats=document.getElementById('floats');
+const items=['🐾','♡','🌸','✨','💕','🐱','·','❣','🌙','🍓'];
+for(let i=0;i<22;i++){
+  const s=document.createElement('span');
+  s.className='fl';
+  s.textContent=items[Math.floor(Math.random()*items.length)];
+  s.style.left=Math.random()*100+'%';
+  s.style.animationDuration=(9+Math.random()*12)+'s';
+  s.style.animationDelay=(Math.random()*12)+'s';
+  s.style.fontSize=(0.8+Math.random()*1.2)+'rem';
+  s.style.color=['#ff6b9d','#ffb347','#f5c6c6','#c2185b','#b2f0e8'][Math.floor(Math.random()*5)];
+  floats.appendChild(s);
+}
+
+// ===== AOS =====
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});
+},{threshold:.12});
+document.querySelectorAll('.aos').forEach(el=>obs.observe(el));
+
+// ===== JUMPSCARE =====
+const jsOverlay=document.getElementById('jumpscare');
+const jsImg=document.getElementById('jsImg');
+const jsText=document.getElementById('jsText');
+const jsCats=[
+  {src:'https://cataas.com/cat?width=600&height=500&tag=funny',txt:'BOO! 😱 Aku di sini terus!'},
+  {src:'https://placekitten.com/600/450',txt:'Kamu kira bisa kabur? 🐱'},
+  {src:'https://cataas.com/cat?width=580&height=460',txt:'HAHAHA tertipu! 😹'},
+];
+let scareCount=0;
+
+const scareBtn=document.getElementById('scareBtn');
+scareBtn.addEventListener('click',()=>{
+  const c=jsCats[scareCount%jsCats.length]; scareCount++;
+  jsImg.src=c.src;
+  jsText.textContent=c.txt;
+  jsOverlay.classList.add('active');
+  // auto dismiss after 2.5s
+  setTimeout(()=>jsOverlay.classList.remove('active'),2500);
+  scareBtn.textContent=scareCount===1?'😱 Lagi! Lagi!':'😹 Sekali lagi dong!';
+});
+jsOverlay.addEventListener('click',()=>jsOverlay.classList.remove('active'));
+
+// ===== HEART BURST =====
+function burst(x,y){
+  for(let i=0;i<16;i++){
+    const b=document.createElement('div');
+    b.className='hburst';
+    b.style.left=x+'px';b.style.top=y+'px';
+    b.textContent=['💗','💕','🌸','✨','🐾','❤'][Math.floor(Math.random()*6)];
+    document.body.appendChild(b);
+    const angle=(Math.PI*2/16)*i;
+    const dist=80+Math.random()*80;
+    setTimeout(()=>{
+      b.style.transform=`translate(${Math.cos(angle)*dist-12}px,${Math.sin(angle)*dist-60}px) scale(0)`;
+      b.style.opacity='0';
+    },10);
+    setTimeout(()=>b.remove(),1300);
+  }
+}
+
+// ===== WA MODAL =====
+const waModal=document.getElementById('waModal');
+function openWA(){waModal.classList.add('show')}
+function closeWA(){waModal.classList.remove('show')}
+waModal.addEventListener('click',e=>{if(e.target===waModal)closeWA()});
+
+function sendToWA(name,num){
+  const msg=encodeURIComponent(`Hiii ${name}! 🐱💌\n\nAku habis buka web imut yang kamu kirim...\ndan aku mau bilang... aku mau dong! 🥺\n\nJadi, mulai dari mana kita? ✨`);
+  window.open(`https://wa.me/${num}?text=${msg}`,'_blank');
+}
+
+document.getElementById('saveBtn').addEventListener('click',()=>{
+  const name=document.getElementById('inName').value.trim();
+  const num=document.getElementById('inNum').value.trim().replace(/\D/g,'');
+  const ni=document.getElementById('inName');
+  const nui=document.getElementById('inNum');
+  if(!name){ni.style.border='1.5px solid #ff4466';ni.placeholder='Nama wajib diisi 🥺';return}
+  if(!num||num.length<8){nui.style.border='1.5px solid #ff4466';nui.placeholder='Nomor belum bener nih';return}
+  localStorage.setItem('waCfg',JSON.stringify({name,num}));
+  closeWA();
+  setTimeout(()=>sendToWA(name,num),400);
+});
+
+const heartBtn=document.getElementById('heartBtn');
+heartBtn.addEventListener('click',e=>{
+  burst(e.clientX,e.clientY);
+  const saved=JSON.parse(localStorage.getItem('waCfg')||'{}');
+  if(saved.name&&saved.num){
+    heartBtn.textContent='💗 Yeyyy!!';
+    setTimeout(()=>sendToWA(saved.name,saved.num),600);
+    setTimeout(()=>{heartBtn.innerHTML='💌 &nbsp;Aku mau dong~'},3000);
+  } else {
+    setTimeout(openWA,400);
+  }
+});
+
+// ===== FAB =====
+const fab=document.getElementById('loveFab');
+const fabPop=document.getElementById('fabPopup');
+const fabMsgs=['Psst... kamu imut banget tau gak 🥺','Aku lagi mikirin kamu nih 🌙','Kucing ini ngangenin kamu 🐱','Senyumnya jangan disembunyiin dong ✨','Hi. Aku di sini. Kamu baik-baik aja? 💕'];
+let fabIdx=0;
+fab.addEventListener('click',()=>{
+  fabPop.textContent=fabMsgs[fabIdx%fabMsgs.length];fabIdx++;
+  fabPop.classList.add('show');
+  clearTimeout(fab._t);
+  fab._t=setTimeout(()=>fabPop.classList.remove('show'),3000);
+});
+
+// ===== SCROLL JUMPSCARE (sekali aja) =====
+let scrollScared=false;
+window.addEventListener('scroll',()=>{
+  const trap=document.querySelector('.trap');
+  if(!scrollScared&&trap){
+    const r=trap.getBoundingClientRect();
+    if(r.top<window.innerHeight&&r.bottom>0){
+      scrollScared=true;
+      // subtle screen flash
+      const flash=document.createElement('div');
+      flash.style.cssText='position:fixed;inset:0;background:var(--pink);opacity:.35;z-index:9995;pointer-events:none;transition:opacity .4s';
+      document.body.appendChild(flash);
+      setTimeout(()=>{flash.style.opacity='0'},100);
+      setTimeout(()=>flash.remove(),600);
+    }
+  }
+});
+</script>
+</body>
+</html>
